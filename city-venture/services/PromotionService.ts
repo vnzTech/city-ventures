@@ -1,18 +1,6 @@
 
-import axios from 'axios';
-import api from '@/services/api';
-import { getToken } from '@/utils/secureStorage';
+import apiClient from '@/services/apiClient';
 import type { Promotion } from '@/types/Promotion';
-
-/**
- * Helper function to get authorized axios instance
- */
-const getAuthAxios = async () => {
-  const token = await getToken();
-  return axios.create({
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  });
-};
 
 /**
  * Fetch all active promotions for a specific business
@@ -20,24 +8,23 @@ const getAuthAxios = async () => {
  */
 export const fetchPromotionsByBusinessId = async (businessId: string): Promise<Promotion[]> => {
   try {
-    const authAxios = await getAuthAxios();
-    const { data } = await authAxios.get<Promotion[]>(
-      `${api}/promotions/business/${businessId}`
+    const { data } = await apiClient.get<Promotion[]>(
+      `/promotions/business/${businessId}`
     );
-    
+
     // Filter only active promotions
     const now = new Date();
     return data.filter(promo => {
       if (!promo.is_active) return false;
-      
+
       const startDate = new Date(promo.start_date);
       if (startDate > now) return false; // Not started yet
-      
+
       if (promo.end_date) {
         const endDate = new Date(promo.end_date);
         if (endDate < now) return false; // Already ended
       }
-      
+
       return true;
     });
   } catch (error) {
@@ -52,9 +39,8 @@ export const fetchPromotionsByBusinessId = async (businessId: string): Promise<P
  */
 export const fetchPromotionById = async (promotionId: string): Promise<Promotion> => {
   try {
-    const authAxios = await getAuthAxios();
-    const { data } = await authAxios.get<Promotion>(
-      `${api}/promotions/${promotionId}`
+    const { data } = await apiClient.get<Promotion>(
+      `/promotions/${promotionId}`
     );
     return data;
   } catch (error) {

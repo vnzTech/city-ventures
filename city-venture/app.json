@@ -4,7 +4,7 @@
     "slug": "city-venture",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/logo/light-logo.png",
+    "icon": "./assets/logo/city-ventures-main.png",
     "scheme": "cityventure",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -31,7 +31,12 @@
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "bundler": "metro",
+      "display": "standalone",
+      "scope": "/",
+      "themeColor": "#0A1B47",
+      "backgroundColor": "#F5F7FB"
     },
     "plugins": [
       "expo-router",

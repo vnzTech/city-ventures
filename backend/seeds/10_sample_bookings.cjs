@@ -1,6 +1,74 @@
-//10_sample_booking.cjs
 const { v4: uuidv4 } = require("uuid");
 const bcrypt = require('bcrypt');
+
+// Helper functions
+const randomPhone = () => {
+  const prefix = ['0917', '0918', '0919', '0920', '0921', '0922', '0923', '0924', '0925', '0926', '0927', '0928', '0929'];
+  const randomPrefix = prefix[Math.floor(Math.random() * prefix.length)];
+  const randomNum = Math.floor(Math.random() * 10000000).toString().padStart(7, '0');
+  return randomPrefix + randomNum;
+};
+
+const setHours = (hours, minutes, seconds = 0, ms = 0) => {
+  const date = new Date();
+  date.setHours(hours, minutes, seconds, ms);
+  return date;
+};
+
+const firstNames = [
+  'Juan', 'Maria', 'Jose', 'Ana', 'Pedro', 'Sofia', 'Miguel', 'Carmen', 'Luis', 'Isabel',
+  'Carlos', 'Elena', 'Antonio', 'Rosa', 'Manuel', 'Lucia', 'Francisco', 'Teresa', 'Jorge', 'Pilar',
+  'John', 'Emily', 'Michael', 'Sarah', 'David', 'Emma', 'James', 'Olivia', 'Robert', 'Sophia',
+  'Chen', 'Yuki', 'Raj', 'Priya', 'Ahmed', 'Fatima', 'Mohammed', 'Aisha', 'Wei', 'Min',
+  'Marco', 'Giulia', 'Pierre', 'Marie', 'Hans', 'Anna', 'Ivan', 'Olga', 'Kim', 'Park'
+];
+
+const lastNames = [
+  'Santos', 'Reyes', 'Cruz', 'Bautista', 'Garcia', 'Mendoza', 'Torres', 'Rivera', 'Flores', 'Ramos',
+  'Gonzalez', 'Rodriguez', 'Martinez', 'Hernandez', 'Lopez', 'Perez', 'Sanchez', 'Ramirez', 'Diaz', 'Morales',
+  'Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis', 'Rodriguez', 'Martinez',
+  'Wang', 'Li', 'Zhang', 'Liu', 'Chen', 'Yang', 'Huang', 'Zhao', 'Wu', 'Zhou',
+  'Kumar', 'Singh', 'Patel', 'Khan', 'Ali', 'Hassan', 'Ahmed', 'Mohammed', 'Tanaka', 'Sato'
+];
+
+const nationalities = [
+  'Filipino', 'Filipino', 'Filipino', 'Filipino', 'Filipino', // More Filipinos
+  'American', 'American', 'British', 'Australian', 'Canadian',
+  'Chinese', 'Japanese', 'Korean', 'Indian', 'Malaysian',
+  'Singaporean', 'Thai', 'Vietnamese', 'Indonesian', 'German',
+  'French', 'Spanish', 'Italian', 'Dutch', 'Swedish'
+];
+
+const genders = ['Male', 'Female', 'Male', 'Female']; // Equal distribution
+
+const getRandomBirthdate = (minAge = 18, maxAge = 70) => {
+  const today = new Date();
+  const age = Math.floor(Math.random() * (maxAge - minAge + 1)) + minAge;
+  const birthYear = today.getFullYear() - age;
+  const birthMonth = Math.floor(Math.random() * 12);
+  const birthDay = Math.floor(Math.random() * 28) + 1; // Keep it simple, max 28 days
+  const birthdate = new Date(birthYear, birthMonth, birthDay);
+  return {
+    birthdate: birthdate.toISOString().split('T')[0],
+    age: age
+  };
+};
+
+const getRandomName = () => {
+  return firstNames[Math.floor(Math.random() * firstNames.length)];
+};
+
+const getRandomLastName = () => {
+  return lastNames[Math.floor(Math.random() * lastNames.length)];
+};
+
+const getRandomGender = () => {
+  return genders[Math.floor(Math.random() * genders.length)];
+};
+
+const getRandomNationality = () => {
+  return nationalities[Math.floor(Math.random() * nationalities.length)];
+};
 
 /**
  * @param { import("knex").Knex } knex
@@ -8,6 +76,69 @@ const bcrypt = require('bcrypt');
  */
 exports.seed = async function (knex) {
   // Don't delete existing bookings, just add sample data if none exist
+  const plainUsers = [];
+  for (let i = 1; i <= 100; i++) {
+    plainUsers.push({
+      id: uuidv4(),
+      email: `tourist${i}@gmail.com`,
+      phone_number: randomPhone(),
+      password: '123456',
+      user_role_id: 9,
+      user_profile: 'https://scontent.fmnl4-2.fna.fbcdn.net/v/t39.30808-6/473029028_1644429586280092_2882954199635006340_n.jpg?_nc_cat=101&cb2=99be929b-a592a72f&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=Q2TPpDmr4wcQ7kNvwGV4r3E&_nc_oc=Adk0MswTIqYMZKQKdEzGNv4AB4-E69_zhVMxhE3VTiB_jCLtvUfZZdUoP2ED2LeSV7cutXcMMznLvOBLIKzTKQji&_nc_zt=23&_nc_ht=scontent.fmnl4-2.fna&_nc_gid=_kqwUvI_2YT_p82R2Ny6Fw&oh=00_AfiT7s4ORT3mR6W16xEpgDNo88lAcHj24E28vh6YWUfNlw&oe=6931C3F6',
+      barangay_id: Math.floor(Math.random() * 5) + 1 // Random barangay 1-5
+    });
+  }
+  
+  const users = [];
+  for (const u of plainUsers) {
+    const hashed = await bcrypt.hash(u.password, 10);
+    users.push({
+      id: u.id,
+      email: u.email,
+      phone_number: u.phone_number,
+      password: hashed,
+      is_verified: true,
+      is_active: true,
+      user_profile: 'https://scontent.fmnl4-2.fna.fbcdn.net/v/t39.30808-6/473029028_1644429586280092_2882954199635006340_n.jpg?_nc_cat=101&cb2=99be929b-a592a72f&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=Q2TPpDmr4wcQ7kNvwGV4r3E&_nc_oc=Adk0MswTIqYMZKQKdEzGNv4AB4-E69_zhVMxhE3VTiB_jCLtvUfZZdUoP2ED2LeSV7cutXcMMznLvOBLIKzTKQji&_nc_zt=23&_nc_ht=scontent.fmnl4-2.fna&_nc_gid=_kqwUvI_2YT_p82R2Ny6Fw&oh=00_AfiT7s4ORT3mR6W16xEpgDNo88lAcHj24E28vh6YWUfNlw&oe=6931C3F6',
+      user_role_id: u.user_role_id,
+      barangay_id: u.barangay_id
+    });
+  }
+  
+  // Note: Ensure your 'user' table constraints allow inserting duplicates if running seed multiple times, 
+  // or use .onConflict().ignore() if supported by your DB version.
+  // For now, assuming fresh DB or unique emails.
+  try {
+     await knex('user').insert(users).onConflict('email').ignore();
+  } catch (e) {
+     // Fallback if onConflict isn't supported or needed
+  }
+  
+  // ---------------------------------------------------------------------------
+  // Tourist
+  // ---------------------------------------------------------------------------
+  const generateTourists = plainUsers.map((user) => {
+    const birthInfo = getRandomBirthdate(18, 70);
+    const gender = getRandomGender();
+    return {
+      id: uuidv4(),
+      first_name: getRandomName(),
+      middle_name: Math.random() > 0.5 ? getRandomName() : null,
+      last_name: getRandomLastName(),
+      age: birthInfo.age,
+      birthdate: birthInfo.birthdate,
+      gender: gender,
+      nationality: getRandomNationality(),
+      user_id: user.id,
+    };
+  });
+  
+  // Handle potential duplicates for tourists if re-seeding
+  try {
+      await knex("tourist").insert(generateTourists).onConflict('user_id').ignore();
+  } catch(e) {}
+
+
   const existingBookings = await knex("booking").select("id").limit(1);
 
   if (existingBookings.length > 0) {
@@ -28,82 +159,26 @@ exports.seed = async function (knex) {
   // Get existing tourists
   let tourists = await knex("tourist").select("id", "user_id");
 
-  // If no tourists exist, create sample tourists
-  if (tourists.length === 0) {
-    console.log("Creating sample tourists...");
-
-    // Create sample users for tourists
-    const sampleUsers = [
-      {
-        id: uuidv4(),
-        email: "tourist1@gmail.com",
-        phone_number: "+639171234567",
-        password: await bcrypt.hash('tourist123', 10),
-        is_verified: true,
-        is_active: true,
-        user_role_id: 9, // Tourist role (corrected from 5)
-        barangay_id: 1,
-      },
-      {
-        id: uuidv4(),
-        email: "tourist2@gmail.com",
-        phone_number: "+639181234567",
-        password: await bcrypt.hash('tourist123', 10),
-        is_verified: true,
-        is_active: true,
-        user_role_id: 9,
-        barangay_id: 2,
-      },
-      {
-        id: uuidv4(),
-        email: "tourist3@gmail.com",
-        phone_number: "+639191234567",
-        password: await bcrypt.hash('tourist123', 10),
-        is_verified: true,
-        is_active: true,
-        user_role_id: 9,
-        barangay_id: 3,
-      },
-    ];
-
-    await knex("user").insert(sampleUsers);
-
-    const sampleTourists = sampleUsers.map((user) => ({
-      id: uuidv4(),
-      first_name: `Tourist`,
-      middle_name: null,
-      last_name: `User`,
-      age: 25,
-      birthdate: "1999-01-01",
-      gender: "Male",
-      nationality: "Filipino",
-      user_id: user.id,
-    }));
-
-    await knex("tourist").insert(sampleTourists);
-    tourists = await knex("tourist").select("id", "user_id");
-  }
-
   // Get rooms for each business
   const allRooms = await knex("room").select("id", "business_id", "room_price");
 
   const bookings = [];
   const currentDate = new Date();
 
-  // Helper function to generate random date within the last 6 months
+  // UPDATED: Return Date object instead of string
   const getRandomPastDate = (monthsAgo) => {
     const date = new Date();
     date.setMonth(date.getMonth() - monthsAgo);
     const variance = Math.random() * 30; // Random day within the month
     date.setDate(Math.floor(variance));
-    return date.toISOString().split("T")[0];
+    return date; 
   };
 
-  // Helper function to generate random future date
+  // UPDATED: Return Date object instead of string
   const getRandomFutureDate = (daysAhead) => {
     const date = new Date();
     date.setDate(date.getDate() + daysAhead + Math.floor(Math.random() * 30));
-    return date.toISOString().split("T")[0];
+    return date;
   };
 
   // Helper function to get tourist counts (random distribution)
@@ -150,12 +225,17 @@ exports.seed = async function (knex) {
       const room = businessRooms[Math.floor(Math.random() * businessRooms.length)];
       const tourist = tourists[Math.floor(Math.random() * tourists.length)];
       const monthsAgo = Math.floor(Math.random() * 6); // Last 6 months
+      
+      // UPDATED: Handle Time
       const checkInDate = getRandomPastDate(monthsAgo);
+      const checkInTime = setHours(14, 0, 0, 0); // Check in at 2:00 PM
+      
       const checkOutDate = new Date(checkInDate);
       checkOutDate.setDate(checkOutDate.getDate() + Math.floor(Math.random() * 4) + 1); // 1-4 nights
+      const checkOutTime = setHours(12, 0, 0, 0); // Check out at 12:00 PM
 
       const numberOfNights = Math.floor(
-        (checkOutDate - new Date(checkInDate)) / (1000 * 60 * 60 * 24)
+        (checkOutDate - checkInDate) / (1000 * 60 * 60 * 24)
       );
       const totalPrice = room.room_price * numberOfNights;
 
@@ -175,8 +255,11 @@ exports.seed = async function (knex) {
         tourist_id: tourist.id,
         business_id: business.id,
         room_id: room.id,
-        check_in_date: checkInDate,
-        check_out_date: checkOutDate.toISOString().split("T")[0],
+        booking_type: "overnight",
+        check_in_date: checkInDate, // Pass object directly
+        check_out_date: checkOutDate, // Pass object directly
+        check_in_time: checkInTime, // Pass object directly
+        check_out_time: checkOutTime, // Pass object directly
         booking_status: status,
         total_price: totalPrice,
         pax: pax,
@@ -198,12 +281,17 @@ exports.seed = async function (knex) {
       const room = businessRooms[Math.floor(Math.random() * businessRooms.length)];
       const tourist = tourists[Math.floor(Math.random() * tourists.length)];
       const daysAhead = Math.floor(Math.random() * 60) + 1; // 1-90 days ahead
+      
+      // UPDATED: Handle Time
       const checkInDate = getRandomFutureDate(daysAhead);
+      const checkInTime = setHours(14, 0, 0, 0); // Check in at 2:00 PM
+
       const checkOutDate = new Date(checkInDate);
       checkOutDate.setDate(checkOutDate.getDate() + Math.floor(Math.random() * 4) + 1); // 1-4 nights
+      const checkOutTime = setHours(12, 0, 0, 0); // Check out at 12:00 PM
 
       const numberOfNights = Math.floor(
-        (checkOutDate - new Date(checkInDate)) / (1000 * 60 * 60 * 24)
+        (checkOutDate - checkInDate) / (1000 * 60 * 60 * 24)
       );
       const totalPrice = room.room_price * numberOfNights;
 
@@ -224,8 +312,12 @@ exports.seed = async function (knex) {
         tourist_id: tourist.id,
         business_id: business.id,
         room_id: room.id,
-        check_in_date: checkInDate,
-        check_out_date: checkOutDate.toISOString().split("T")[0],
+                booking_type: "overnight",
+
+        check_in_date: checkInDate, // Pass object directly
+        check_out_date: checkOutDate, // Pass object directly
+        check_in_time: checkInTime, // Pass object directly
+        check_out_time: checkOutTime, // Pass object directly
         booking_status: status,
         total_price: totalPrice,
         pax: pax,
@@ -249,8 +341,8 @@ exports.seed = async function (knex) {
     
     // Separate past and future bookings for statistics
     const now = new Date();
-    const pastBookings = bookings.filter(b => new Date(b.check_in_date) < now);
-    const futureBookings = bookings.filter(b => new Date(b.check_in_date) >= now);
+    const pastBookings = bookings.filter(b => b.check_in_date < now);
+    const futureBookings = bookings.filter(b => b.check_in_date >= now);
     
     console.log(`✅ Successfully created ${bookings.length} sample bookings with tourist data`);
     console.log(`   - Past bookings: ${pastBookings.length}`);
